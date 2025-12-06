@@ -2,6 +2,7 @@
 let mediaRecorder = null;
 let recordedChunks = [];
 let stream = null;
+let recordingMimeType = 'video/webm'; // Store the mimeType used for recording
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === 'startRecording') {
@@ -42,21 +43,29 @@ async function startRecording(streamId) {
     
     stream = await navigator.mediaDevices.getUserMedia(constraints);
 
-    // Create MediaRecorder
+    // Create MediaRecorder - try mp4 first (compatible with mov), then fallback to webm
     const options = {
-      mimeType: 'video/webm;codecs=vp9',
+      mimeType: 'video/mp4',
       videoBitsPerSecond: 2500000
     };
+
+    // Try mp4 with h264 codec
+    if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+      options.mimeType = 'video/webm;codecs=vp9';
+    }
 
     // Fallback to VP8 if VP9 is not supported
     if (!MediaRecorder.isTypeSupported(options.mimeType)) {
       options.mimeType = 'video/webm;codecs=vp8';
     }
 
-    // Fallback to default if VP8 is not supported
+    // Fallback to default webm if nothing else is supported
     if (!MediaRecorder.isTypeSupported(options.mimeType)) {
       options.mimeType = 'video/webm';
     }
+
+    // Store the mimeType for use in the onstop callback
+    recordingMimeType = options.mimeType;
 
     mediaRecorder = new MediaRecorder(stream, options);
     recordedChunks = [];
@@ -68,7 +77,8 @@ async function startRecording(streamId) {
     };
 
     mediaRecorder.onstop = async () => {
-      const blob = new Blob(recordedChunks, { type: 'video/webm' });
+      // Use the stored mimeType
+      const blob = new Blob(recordedChunks, { type: recordingMimeType });
       await saveRecording(blob);
       
       // Stop all tracks
@@ -92,8 +102,9 @@ async function stopRecording() {
 }
 
 async function saveRecording(blob) {
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
-  const filename = `browser-recording-${timestamp}.webm`;
+  // Use epoch time in milliseconds as filename
+  const timestamp = Date.now();
+  const filename = `${timestamp}.mov`;
 
   // Convert blob to data URL
   const reader = new FileReader();
