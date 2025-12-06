@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Icon Generator for Browser Activity Recorder</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .icon-preview {
+            display: inline-block;
+            margin: 10px;
+            text-align: center;
+        }
+        canvas {
+            border: 1px solid #ccc;
+            margin: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .instructions {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Icon Generator for Browser Activity Recorder Extension</h1>
+    
+    <div class="instructions">
+        <h2>Instructions:</h2>
+        <ol>
+            <li>Click "Generate Icons" to create the default icons</li>
+            <li>Click "Generate Recording Icons" to create the red recording state icons</li>
+            <li>Right-click each canvas and select "Save image as..." to save the icons</li>
+            <li>Save them with the exact filenames: icon16.png, icon48.png, icon128.png, etc.</li>
+        </ol>
+    </div>
+
+    <button onclick="generateIcons()">Generate Icons</button>
+    <button onclick="generateRecordingIcons()">Generate Recording Icons</button>
+
+    <div id="icon-container"></div>
+
+    <script>
+        function drawIcon(canvas, size, isRecording = false) {
+            const ctx = canvas.getContext('2d');
+            canvas.width = size;
+            canvas.height = size;
+
+            // Background
+            if (isRecording) {
+                // Red gradient for recording state
+                const gradient = ctx.createLinearGradient(0, 0, size, size);
+                gradient.addColorStop(0, '#ff4444');
+                gradient.addColorStop(1, '#cc0000');
+                ctx.fillStyle = gradient;
+            } else {
+                // Blue gradient for normal state
+                const gradient = ctx.createLinearGradient(0, 0, size, size);
+                gradient.addColorStop(0, '#4a90e2');
+                gradient.addColorStop(1, '#357abd');
+                ctx.fillStyle = gradient;
+            }
+            ctx.fillRect(0, 0, size, size);
+
+            // Draw a camera/record icon
+            ctx.fillStyle = 'white';
+            const centerX = size / 2;
+            const centerY = size / 2;
+            const radius = size * 0.3;
+
+            if (isRecording) {
+                // Draw a circle (record button)
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                // Draw a camera icon
+                const cameraSize = size * 0.5;
+                const x = centerX - cameraSize / 2;
+                const y = centerY - cameraSize / 2;
+                
+                // Camera body
+                ctx.fillRect(x, y + cameraSize * 0.2, cameraSize, cameraSize * 0.6);
+                
+                // Camera lens
+                ctx.fillStyle = '#333';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius * 0.7, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Flash
+                ctx.fillStyle = 'white';
+                ctx.fillRect(x + cameraSize * 0.7, y + cameraSize * 0.1, cameraSize * 0.15, cameraSize * 0.15);
+            }
+        }
+
+        function generateIcons() {
+            const container = document.getElementById('icon-container');
+            container.innerHTML = '<h2>Default Icons:</h2>';
+            
+            const sizes = [16, 48, 128];
+            sizes.forEach(size => {
+                const div = document.createElement('div');
+                div.className = 'icon-preview';
+                
+                const canvas = document.createElement('canvas');
+                drawIcon(canvas, size, false);
+                
+                const label = document.createElement('div');
+                label.textContent = `icon${size}.png (${size}x${size})`;
+                
+                div.appendChild(canvas);
+                div.appendChild(label);
+                container.appendChild(div);
+            });
+        }
+
+        function generateRecordingIcons() {
+            const container = document.getElementById('icon-container');
+            container.innerHTML = '<h2>Recording State Icons:</h2>';
+            
+            const sizes = [16, 48, 128];
+            sizes.forEach(size => {
+                const div = document.createElement('div');
+                div.className = 'icon-preview';
+                
+                const canvas = document.createElement('canvas');
+                drawIcon(canvas, size, true);
+                
+                const label = document.createElement('div');
+                label.textContent = `icon${size}-recording.png (${size}x${size})`;
+                
+                div.appendChild(canvas);
+                div.appendChild(label);
+                container.appendChild(div);
+            });
+        }
+    </script>
+</body>
+</html>
+
