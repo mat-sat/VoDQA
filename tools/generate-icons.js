@@ -89,13 +89,19 @@ try {
   function generateIcons() {
     const sizes = [16, 48, 128];
     
+    // Ensure icons directory exists
+    const iconsDir = path.join(__dirname, '..', 'icons');
+    if (!fs.existsSync(iconsDir)) {
+      fs.mkdirSync(iconsDir, { recursive: true });
+    }
+    
     // Generate normal icons
     sizes.forEach(size => {
       const canvas = createCanvas(size, size);
       drawIcon(canvas, size, false);
       const buffer = canvas.toBuffer('image/png');
-      fs.writeFileSync(`icon${size}.png`, buffer);
-      console.log(`Generated icon${size}.png`);
+      fs.writeFileSync(path.join(iconsDir, `icon${size}.png`), buffer);
+      console.log(`Generated icons/icon${size}.png`);
     });
 
     // Generate recording icons
@@ -103,8 +109,8 @@ try {
       const canvas = createCanvas(size, size);
       drawIcon(canvas, size, true);
       const buffer = canvas.toBuffer('image/png');
-      fs.writeFileSync(`icon${size}-recording.png`, buffer);
-      console.log(`Generated icon${size}-recording.png`);
+      fs.writeFileSync(path.join(iconsDir, `icon${size}-recording.png`), buffer);
+      console.log(`Generated icons/icon${size}-recording.png`);
     });
 
     console.log('\nAll icons generated successfully!');

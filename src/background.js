@@ -73,9 +73,9 @@ async function startRecording(tab) {
     // Update icon to indicate recording state
     chrome.action.setIcon({
       path: {
-        16: 'icon16-recording.png',
-        48: 'icon48-recording.png',
-        128: 'icon128-recording.png'
+        16: 'icons/icon16-recording.png',
+        48: 'icons/icon48-recording.png',
+        128: 'icons/icon128-recording.png'
       },
       tabId: tab.id
     });
@@ -114,9 +114,9 @@ async function stopRecording() {
     // Reset icon
     chrome.action.setIcon({
       path: {
-        16: 'icon16.png',
-        48: 'icon48.png',
-        128: 'icon128.png'
+        16: 'icons/icon16.png',
+        48: 'icons/icon48.png',
+        128: 'icons/icon128.png'
       }
     });
 
@@ -135,7 +135,7 @@ async function createOffscreenDocument() {
 
   // Create offscreen document
   await chrome.offscreen.createDocument({
-    url: 'offscreen.html',
+    url: 'src/offscreen.html',
     reasons: ['USER_MEDIA'],
     justification: 'Recording browser tab content'
   });

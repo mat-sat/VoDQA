@@ -16,21 +16,23 @@ A Chrome extension that records browser activities with a simple click. No popup
 Before installing the extension, you need to create the icon files:
 
 **Easiest Method - Using HTML Generator:**
-1. Open `generate-icons.html` in your web browser
+1. Open `tools/generate-icons.html` in your web browser
 2. Click "Generate Icons" button
 3. Right-click each canvas and select "Save image as..."
-4. Save them as: `icon16.png`, `icon48.png`, `icon128.png`
+4. Save them in the `icons/` directory as: `icon16.png`, `icon48.png`, `icon128.png`
 5. Click "Generate Recording Icons" button
-6. Right-click each canvas and save as: `icon16-recording.png`, `icon48-recording.png`, `icon128-recording.png`
+6. Right-click each canvas and save in the `icons/` directory as: `icon16-recording.png`, `icon48-recording.png`, `icon128-recording.png`
 
 **Alternative Method - Using Python:**
 ```bash
+cd tools
 pip install Pillow  # or use a virtual environment
 python3 generate-icons.py
 ```
 
 **Alternative Method - Using Node.js:**
 ```bash
+cd tools
 npm install canvas
 node generate-icons.js
 ```
@@ -51,26 +53,43 @@ node generate-icons.js
 4. Click the extension icon again to stop recording
 5. The recording will be automatically saved to your Downloads folder as `browser-recording-[timestamp].webm`
 
-## Files Structure
+## Project Structure
 
-- `manifest.json` - Extension configuration
-- `background.js` - Handles recording logic and icon clicks
-- `content.js` - Manages the recording indicator overlay
-- `styles.css` - Styles for the recording indicator
-- `icon*.png` - Extension icons (need to be created)
+```
+VoDQA/
+├── manifest.json          # Extension configuration
+├── src/                   # Extension source files
+│   ├── background.js      # Service worker - handles recording logic
+│   ├── content.js         # Content script - manages recording indicator
+│   ├── offscreen.js       # Offscreen document - handles MediaRecorder
+│   ├── offscreen.html     # Offscreen document HTML
+│   └── styles.css         # Styles for recording indicator
+├── icons/                  # Extension icons
+│   ├── icon16.png
+│   ├── icon48.png
+│   ├── icon128.png
+│   ├── icon16-recording.png
+│   ├── icon48-recording.png
+│   └── icon128-recording.png
+├── tools/                  # Utility scripts for icon generation
+│   ├── generate-icons.html
+│   ├── generate-icons.js
+│   └── generate-icons.py
+├── README.md
+└── package.json
+```
 
 ## Creating Icons
 
-The extension requires icon files. You can:
+The extension requires icon files in the `icons/` directory. You can:
 
-1. Create simple icons using any image editor (16x16, 48x48, 128x128 pixels)
-2. Use the provided `generate-icons.html` file in a browser to generate basic icons
+1. Use the provided tools in the `tools/` directory (see Step 1 above)
+2. Create simple icons using any image editor (16x16, 48x48, 128x128 pixels)
 3. Download free icons from icon libraries
 
-For the recording state, create red versions of the icons named:
-- `icon16-recording.png`
-- `icon48-recording.png`
-- `icon128-recording.png`
+All icons should be placed in the `icons/` directory:
+- `icons/icon16.png`, `icons/icon48.png`, `icons/icon128.png` (default state)
+- `icons/icon16-recording.png`, `icons/icon48-recording.png`, `icons/icon128-recording.png` (recording state)
 
 ## Permissions
 
@@ -82,10 +101,12 @@ This extension requires the following permissions:
 
 ## Technical Details
 
+- **Manifest V3** compatible extension
 - Uses Chrome's `tabCapture` API for screen recording
+- Uses offscreen document for MediaRecorder (required in Manifest V3)
 - Records in WebM format with VP9/VP8 codec
-- Saves files using Chrome's `downloads` API
-- Content script injects a visual recording indicator
+- Saves files using Chrome's `downloads` API to Downloads folder
+- Content script injects a visual recording indicator overlay
 
 ## Troubleshooting
 

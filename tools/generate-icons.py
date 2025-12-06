@@ -71,19 +71,23 @@ def generate_all_icons():
     """Generate all required icon files"""
     sizes = [16, 48, 128]
     
+    # Ensure icons directory exists
+    icons_dir = os.path.join(os.path.dirname(__file__), '..', 'icons')
+    os.makedirs(icons_dir, exist_ok=True)
+    
     # Generate normal icons
     for size in sizes:
         img = draw_icon(size, is_recording=False)
-        filename = f'icon{size}.png'
+        filename = os.path.join(icons_dir, f'icon{size}.png')
         img.save(filename, 'PNG')
-        print(f'Generated {filename}')
+        print(f'Generated icons/icon{size}.png')
     
     # Generate recording icons
     for size in sizes:
         img = draw_icon(size, is_recording=True)
-        filename = f'icon{size}-recording.png'
+        filename = os.path.join(icons_dir, f'icon{size}-recording.png')
         img.save(filename, 'PNG')
-        print(f'Generated {filename}')
+        print(f'Generated icons/icon{size}-recording.png')
     
     print('\nAll icons generated successfully!')
 
